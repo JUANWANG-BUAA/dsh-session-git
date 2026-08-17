@@ -1,6 +1,7 @@
 # dsh-session-git
 
 [![CI](https://github.com/JUANWANG-BUAA/dsh-session-git/actions/workflows/ci.yml/badge.svg)](https://github.com/JUANWANG-BUAA/dsh-session-git/actions)
+[![GitHub release](https://img.shields.io/github/v/release/JUANWANG-BUAA/dsh-session-git?style=flat-square)](https://github.com/JUANWANG-BUAA/dsh-session-git/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](./LICENSE)
 [![GitHub Repo stars](https://img.shields.io/github/stars/JUANWANG-BUAA/dsh-session-git?style=flat-square)](https://github.com/JUANWANG-BUAA/dsh-session-git/stargazers)
 [![GitHub last commit](https://img.shields.io/github/last-commit/JUANWANG-BUAA/dsh-session-git?style=flat-square)](https://github.com/JUANWANG-BUAA/dsh-session-git/commits/main)
@@ -79,12 +80,12 @@ flowchart LR
 
 ## Installation
 
-From this repository:
+The supported install is a **prebuilt GitHub Release tarball**. It already
+contains `lib/`. `dsh plugin add` forwards to pnpm, so no local clone,
+no `allowBuilds`, and no npm registry package.
 
 ```sh
-pnpm install
-pnpm run build
-dsh plugin --profile web add "$(pwd)"
+dsh plugin --profile web add https://github.com/JUANWANG-BUAA/dsh-session-git/releases/latest/download/dsh-session-git.tgz
 dsh --profile web --dump-config | grep session-git
 ```
 
@@ -95,17 +96,29 @@ You should see a `# == dsh-session-git` layer. Start Web without a debug
 env -u DSH_HOME dsh --profile web
 ```
 
-### Git
+Pin a released version:
 
-Pin a commit you have verified:
+```sh
+dsh plugin --profile web add https://github.com/JUANWANG-BUAA/dsh-session-git/releases/download/v0.1.0/dsh-session-git-0.1.0.tgz
+```
+
+### From this repository
+
+```sh
+pnpm install
+pnpm run build
+dsh plugin --profile web add "$(pwd)"
+```
+
+### Git (builds on install)
+
+Pin a commit you have verified. pnpm ≥ 10 refuses build scripts until you
+allow this package in **that profile**
+(`$DSH_HOME/profiles/web/pnpm-workspace.yaml`):
 
 ```sh
 dsh plugin --profile web add github:JUANWANG-BUAA/dsh-session-git#<commit-sha>
 ```
-
-Git installs run `prepare` (tsdown). pnpm ≥ 10 refuses build scripts by
-default; allow this package in **that profile**
-(`$DSH_HOME/profiles/web/pnpm-workspace.yaml`):
 
 ```yaml
 allowBuilds:
@@ -113,9 +126,9 @@ allowBuilds:
 ```
 
 Treat `allowBuilds` as permission to run this package’s scripts on your
-machine. Only allow sources you trust.
+machine. Only allow sources you trust. Prefer the Release tarball above.
 
-### Tarball
+### Local tarball
 
 ```sh
 pnpm pack
@@ -205,7 +218,9 @@ client `.d.ts` files.
 (vitest). 0.1 has no diff helpers.
 
 Git installs run `prepare`. Packed tarballs skip the rebuild when
-`tsdown.config.ts` is omitted from `files`.
+`tsdown.config.ts` is omitted from `files`. Cutting a GitHub Release is
+documented in [CONTRIBUTING.md](./CONTRIBUTING.md); this package is not
+published to npm.
 
 ## Contributing · Security · License
 

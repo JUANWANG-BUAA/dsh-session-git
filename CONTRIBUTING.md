@@ -59,3 +59,27 @@ or English describing the change, e.g. `修复 …` / `Add …`.
 
 Unreleased changes go under an Unreleased heading of `CHANGELOG.md`
 until the next version is cut. The current release is `0.1.0`.
+
+## GitHub Releases (no npm)
+
+Do not `npm publish`. Users install a packed tarball from GitHub Releases.
+
+1. Bump `package.json` `version` and move Unreleased notes in `CHANGELOG.md`.
+2. Commit and push `main`.
+3. Tag the same version and push the tag:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+4. The **Release** workflow runs `check:ci`, `pnpm pack`, and uploads
+   `dsh-session-git.tgz` (stable latest URL) plus
+   `dsh-session-git-<version>.tgz` (pin). To retry without a new tag, use
+   **Actions → Release → Run workflow** and pass the existing tag.
+
+The latest install URL is:
+
+```sh
+dsh plugin --profile web add https://github.com/JUANWANG-BUAA/dsh-session-git/releases/latest/download/dsh-session-git.tgz
+```

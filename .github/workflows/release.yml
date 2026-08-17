@@ -1,0 +1,109 @@
+# Pack a prebuilt tarball onto a GitHub Release. Not published to npm.
+#
+# Users install with:
+#   dsh plugin --profile web add https://github.com/JUANWANG-BUAA/dsh-session-git/releases/latest/download/dsh-session-git.tgz
+#
+# Trigger: push a v* tag that matches package.json, or Actions → Release → Run workflow.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing git tag to pack, for example v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve tag
+        id: rel
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *)
+              echo "expected a v* tag, got: $TAG"
+              exit 1
+              ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.rel.outputs.tag }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint, typecheck (CI declarations), test, build
+        run: pnpm run check:ci
+
+      - name: Pack
+        env:
+          TAG_VERSION: ${{ steps.rel.outputs.version }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$VERSION" != "$TAG_VERSION" ]; then
+            echo "package.json version $VERSION does not match tag v$TAG_VERSION"
+            exit 1
+          fi
+          pnpm pack
+          cp "dsh-session-git-${VERSION}.tgz" dsh-session-git.tgz
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.rel.outputs.tag }}
+          VERSION: ${{ steps.rel.outputs.version }}
+        run: |
+          cat > /tmp/notes.md <<EOF
+          Prebuilt DeepSeek Harness bundle. Not published to npm.
+
+          Latest:
+
+          \`\`\`sh
+          dsh plugin --profile web add https://github.com/JUANWANG-BUAA/dsh-session-git/releases/latest/download/dsh-session-git.tgz
+          \`\`\`
+
+          This version:
+
+          \`\`\`sh
+          dsh plugin --profile web add https://github.com/JUANWANG-BUAA/dsh-session-git/releases/download/${TAG}/dsh-session-git-${VERSION}.tgz
+          \`\`\`
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "dsh-session-git-${VERSION}.tgz" dsh-session-git.tgz --clobber
+            gh release edit "$TAG" --notes-file /tmp/notes.md
+          else
+            gh release create "$TAG" \
+              "dsh-session-git-${VERSION}.tgz" \
+              dsh-session-git.tgz \
+              --title "$TAG" \
+              --notes-file /tmp/notes.md
+          fi

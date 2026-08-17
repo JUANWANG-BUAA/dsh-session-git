@@ -19,6 +19,7 @@ on 2026-08-17.
 | Bundle `dsh.bundle` + patch + entry in `files` | Yes |
 | Public GitHub repo metadata | `package.json` `repository` / `homepage` / `bugs` → JUANWANG-BUAA/dsh-session-git |
 | Git install has self-contained `prepare` | `scripts/prepare.mjs`; packed tarball skips rebuild |
+| User install without npm | GitHub Release tarball; `dsh plugin add` the `.tgz` URL |
 | Optional sibling types for local `check` | `scripts/bootstrap.mjs` builds `../deepseek-harness` `lib/types` |
 | Patch insert does not rely on deep-merge | `cordis.patch.yml` only inserts a row |
 | Client: `slots.register`, components never see `ctx` | `createSessionGitPort` is injected; components take a port. Chain `turnTail` uses `priority`/`select`, not list `id` |

@@ -1,6 +1,7 @@
 # dsh-session-git
 
 [![CI](https://github.com/JUANWANG-BUAA/dsh-session-git/actions/workflows/ci.yml/badge.svg)](https://github.com/JUANWANG-BUAA/dsh-session-git/actions)
+[![GitHub release](https://img.shields.io/github/v/release/JUANWANG-BUAA/dsh-session-git?style=flat-square)](https://github.com/JUANWANG-BUAA/dsh-session-git/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](./LICENSE)
 [![GitHub Repo stars](https://img.shields.io/github/stars/JUANWANG-BUAA/dsh-session-git?style=flat-square)](https://github.com/JUANWANG-BUAA/dsh-session-git/stargazers)
 [![GitHub last commit](https://img.shields.io/github/last-commit/JUANWANG-BUAA/dsh-session-git?style=flat-square)](https://github.com/JUANWANG-BUAA/dsh-session-git/commits/main)
@@ -60,12 +61,10 @@ flowchart LR
 
 ## 安装
 
-在本仓库根目录：
+推荐装 **GitHub Release 里预构建好的 tarball**。包内已有 `lib/`。`dsh plugin add` 会转给 pnpm，用户不用 clone、不用 `allowBuilds`、也不走 npm 仓库。
 
 ```sh
-pnpm install
-pnpm run build
-dsh plugin --profile web add "$(pwd)"
+dsh plugin --profile web add https://github.com/JUANWANG-BUAA/dsh-session-git/releases/latest/download/dsh-session-git.tgz
 dsh --profile web --dump-config | grep session-git
 ```
 
@@ -75,24 +74,36 @@ dsh --profile web --dump-config | grep session-git
 env -u DSH_HOME dsh --profile web
 ```
 
-### Git
+钉住某个已发布版本：
 
-钉住所验证过的 commit：
+```sh
+dsh plugin --profile web add https://github.com/JUANWANG-BUAA/dsh-session-git/releases/download/v0.1.0/dsh-session-git-0.1.0.tgz
+```
+
+### 从本仓库开发目录
+
+```sh
+pnpm install
+pnpm run build
+dsh plugin --profile web add "$(pwd)"
+```
+
+### Git（安装期构建）
+
+钉住所验证过的 commit。pnpm ≥ 10 默认拒跑构建脚本，把包名放进**该 profile** 的 `pnpm-workspace.yaml`（通常是 `$DSH_HOME/profiles/web/pnpm-workspace.yaml`）：
 
 ```sh
 dsh plugin --profile web add github:JUANWANG-BUAA/dsh-session-git#<commit-sha>
 ```
-
-Git 安装会跑 `prepare`（tsdown）。pnpm ≥ 10 默认拒跑构建脚本，把包名放进**该 profile** 的 `pnpm-workspace.yaml`（通常是 `$DSH_HOME/profiles/web/pnpm-workspace.yaml`）：
 
 ```yaml
 allowBuilds:
   dsh-session-git: true
 ```
 
-`allowBuilds` 等于允许安装期在你的机器上执行这个包的脚本，只允许你信任的来源。
+`allowBuilds` 等于允许安装期在你的机器上执行这个包的脚本，只允许你信任的来源。日常请用上面的 Release tarball。
 
-### Tarball
+### 本地 tarball
 
 ```sh
 pnpm pack
@@ -162,7 +173,7 @@ pnpm run check:ci
 
 `pnpm test` = policy 单测（`node:test`）+ jsdom 组件测（vitest）。0.1 **没有** diff 纯函数。
 
-Git 安装会跑 `prepare`。打包后的 tarball 不含 `tsdown.config.ts`，安装时跳过重建。
+Git 安装会跑 `prepare`。打包后的 tarball 不含 `tsdown.config.ts`，安装时跳过重建。打 GitHub Release 的步骤见 [CONTRIBUTING.md](./CONTRIBUTING.md)；本包不上 npm。
 
 ## 贡献 · 安全 · 许可证
 

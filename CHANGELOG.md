@@ -12,6 +12,7 @@ All notable changes to dsh-session-git are documented in this file.
   sibling harness client types.
 - Point package metadata and Git install docs at
   `github.com/JUANWANG-BUAA/dsh-session-git`.
+- Distribute via GitHub Release tarballs (`dsh-session-git.tgz`), not npm.
 - Move planning notes to `docs/`. Ignore Playwright dumps and pack artifacts.
 
 ### Fixed
