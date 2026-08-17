@@ -1,0 +1,65 @@
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 180px;
+  overflow: auto;
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-family);
+  text-align: left;
+  cursor: pointer;
+}
+
+.node:hover:not(:disabled),
+.node:focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--dsw-alias-border-l2);
+  outline-offset: 2px;
+}
+
+.node:disabled {
+  cursor: default;
+}
+
+.current {
+  background: var(--dsw-alias-fill-l2);
+}
+
+.title {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.node[data-kind='missing'] .title,
+.node[data-kind='filtered-subagent'] .title,
+.node[data-kind='cycle'] .title {
+  color: var(--dsw-alias-label-secondary);
+}

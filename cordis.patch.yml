@@ -1,0 +1,3 @@
+- insert:
+    - id: session-git
+      name: dsh-session-git
